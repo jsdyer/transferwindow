@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Route 555 Bus Transfer Planner · CoolCode</title>
+    <title>Transfer Window · Route 555 Bus Transfer Planner · CoolCode</title>
+    <meta name="theme-color" content="#101e36" />
+    <link rel="icon" href="./interchange.svg" type="image/svg+xml" />
     <meta name="description" content="{{DESCRIPTION}}" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.mjs"></script>
@@ -18,11 +20,16 @@
       </nav>
     </header>
     <main>
-      <h1>{{TITLE}}</h1>
-      <p class="lead">{{DESCRIPTION}}</p>
+      <div class="identity">
+        <p class="eyebrow">Metro Vancouver · Route 555</p>
+        <h1>{{TITLE}}</h1>
+        <p class="lead">{{DESCRIPTION}}</p>
+      </div>
       <p id="edition" class="edition"></p>
       <p class="note" id="preset-note" hidden></p>
-      <section class="report">
+      <a class="skip" href="#connection">Jump to your transfer ↓</a>
+      <div class="planner">
+      <section class="controls">
         <h2>Compare a connection</h2>
         <div class="filters">
           <label
@@ -31,7 +38,7 @@
               <option value="Carvolth">Carvolth Exchange</option>
             </select></label
           ><label
-            >Transfer<select id="orientation">
+            >Direction<select id="orientation">
               <option value="from555">Arrive on the 555</option>
               <option value="to555">Board the 555</option>
             </select></label
@@ -44,7 +51,7 @@
         <div class="filters">
           <label>Service date<input id="date" type="date" /></label
           ><label
-            >From Pacific time<input
+            >From (Pacific)<input
               id="time"
               type="time"
               value="08:00" /></label
@@ -56,7 +63,7 @@
               <option value="240">4 hours</option>
             </select></label
           ><label
-            >Walking allowance<select id="walk">
+            >Walk time<select id="walk">
               <option value="5">5 min</option>
               <option value="2">2 min</option>
               <option value="3">3 min</option>
@@ -76,25 +83,57 @@
             </select></label
           >
         </div>
-        <h3>What does a delay cost?</h3>
+        <a class="example" href="?connection=carvolth-555-to-501">Try the weekday 555 to 501 at Carvolth →</a>
+      </section>
+      <section id="connection" tabindex="-1" class="result" aria-labelledby="first-title">
+        <div class="board">
+          <p class="eyebrow">First transfer in your window · Scheduled</p>
+          <h2 id="first-title">Your connection</h2>
+          <div id="journey" hidden>
+            <div class="leg incoming">
+              <div><span>Scheduled arrival</span><strong id="arriving"></strong></div>
+              <b id="arrival"></b>
+            </div>
+            <p id="change"></p>
+            <div class="leg onward">
+              <div><span>Onward departure</span><strong id="leaving"></strong></div>
+              <b id="departure"></b>
+            </div>
+          </div>
+          <p id="finding" class="finding" role="status">Select your services to compare scheduled connections.</p>
+        </div>
+        <div id="outcome" hidden>
+          <h3 id="outcome-title"></h3>
+          <div id="split" aria-hidden="true"></div>
+          <ul id="counts"></ul>
+          <a href="#individual">See each scheduled connection ↓</a>
+        </div>
+      </section>
+      </div>
+      <section class="report">
+        <h2>What does a delay cost?</h2>
+        <p>Pick a delay below to update the transfer board and every connection. The comparison uses <a href="#source">published timetables</a>. Actual travel times can vary.</p>
         <p id="window-summary" role="status"></p>
-        <div class="scroll">
+        <div class="scroll" role="region" aria-label="Compare arrival delays" tabindex="0">
           <table aria-label="Delay comparison for the arrival window">
             <thead><tr><th>Arrival delay</th><th>Keep connection</th><th>Take later departure</th><th>No later departure in feed</th><th>Median extra time¹</th><th>Longest extra time¹</th></tr></thead>
             <tbody id="impacts"></tbody>
           </table>
         </div>
-        <p class="note">¹ Among arrivals that switch departures, measured from the original onward departure to the new one. Select a delay to see the affected connections below.</p>
-        <h3>Individual connections</h3>
+        <p class="note">¹ Among arrivals that switch departures, measured from the original onward departure to the new one.</p>
+      </section>
+      <section class="report" id="individual">
+        <h2>Individual connections</h2>
+        <p><a href="#connection">Back to the transfer board ↑</a></p>
         <p id="worst"></p>
-        <p id="finding" class="finding" role="status"></p>
-        <div class="scroll">
+        <div class="scroll" role="region" aria-label="Scheduled arrival and departure times" tabindex="0">
           <table>
             <thead>
               <tr>
                 <th>Scheduled arrival</th>
                 <th>Onward after walk</th>
                 <th>Onward with delay</th>
+                <th>Change in departure</th>
                 <th>Extra wait if missed</th>
               </tr>
             </thead>
@@ -102,15 +141,16 @@
           </table>
         </div>
         <p class="note">
-          Times are scheduled. Choose a walking allowance for your own transfer.
+          All times are scheduled in Pacific time. A day offset counts from your selected service date. Choose a walking allowance for your own transfer.
           The onward search continues through the end of the feed, including
           departures after a weekend. Bay and platform labels come from the
-          feed. The last column shows the time until the following departure
+          feed. The change compares departures with and without your delay. The last column shows the time until the following departure
           after the connection with delay.
         </p>
       </section>
       <noscript>Enable JavaScript to explore the data.</noscript>
-      <footer>
+      <footer id="source">
+        <p>By Jeffrey Dyer · Your choices stay in this browser.</p>
         <a
           href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data"
           >GTFS schedule and terms ↗</a

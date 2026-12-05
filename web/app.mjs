@@ -50,16 +50,43 @@ try {
       );
     }
   }
+  // All arrival times in the window belong to exactly one group.
+  // The two unknown cases stay visible, including at the end of a feed.
+  function showOutcome(impact, total, delay) {
+    const groups = [
+      ["kept", "Keep connection", impact.kept],
+      ["shifted", "Leave later", impact.shifted],
+      ["unknown", "No later service in feed", impact.missingLater],
+      ["baseline", "No onward service even on time", impact.missingBaseline],
+    ];
+    by("outcome-title").textContent = total + (total === 1 ? " arrival" : " arrivals") +
+      (delay ? " with a " + delay + "-minute delay" : " with no delay");
+    by("split").replaceChildren();
+    by("counts").replaceChildren();
+    for (const [key, label, count] of groups) {
+      if (!count && (key === "unknown" || key === "baseline")) continue;
+      const bar = node("span", null, key);
+      bar.style.flex = String(count);
+      by("split").append(bar);
+      const item = node("li", null, key);
+      item.append(node("b", count), " " + label);
+      by("counts").append(item);
+    }
+    by("outcome").hidden = false;
+  }
+
   function draw() {
     const day = date.value,
       walk = Number(by("walk").value),
       delay = Number(by("delay").value);
+    by("journey").hidden = by("outcome").hidden = true;
+    by("first-title").textContent = by("hub").selectedOptions[0].text;
     by("rows").replaceChildren();
     by("impacts").replaceChildren();
     by("worst").textContent = "";
     by("window-summary").textContent = "";
     if (!day || day < data.start || day > data.end || !by("time").value) {
-      by("finding").textContent =
+      by("window-summary").textContent = by("finding").textContent =
         "Choose a date within this timetable and an arrival time.";
       return;
     }
@@ -78,11 +105,11 @@ try {
     }
     const selected = delayImpact(windows);
     const minutes = (value) => value == null ? "—" : value + " min";
-    by("window-summary").textContent = windows.length + " scheduled arrival times from " +
+    by("window-summary").textContent = windows.length + (windows.length === 1 ? " scheduled arrival from " : " scheduled arrivals from ") +
       clock(from) + " to before " + clock(until) + ". " +
-      (windows.length - selected.missingBaseline) + " have an onward departure after the " +
-      walk + "-minute walk. " + selected.missingBaseline +
-      " have no baseline departure in this timetable.";
+      "With a " + walk + "-minute walk and no delay, " + (windows.length - selected.missingBaseline) +
+      " of " + windows.length + " connect. Arrivals without this baseline connection (" +
+      selected.missingBaseline + ") are excluded from the table.";
     for (const choice of by("delay").options) {
       const simulated = Number(choice.value);
       if (simulated === 0) continue;
@@ -108,23 +135,32 @@ try {
         (times.length === 1 ? " arrival" : " arrivals") + ", " +
         (times.length === 1 ? "at " : "starting at ") + clock(times[0]) + ".";
     }
+    showOutcome(selected, windows.length, delay);
     const first = windows[0];
+    by("arriving").textContent = by("in").selectedOptions[0].text;
+    by("leaving").textContent = by("out").selectedOptions[0].text;
+    by("arrival").textContent = clock(first.arrive);
+    by("departure").textContent = first.usable == null ? "Unavailable" : clock(first.usable);
+    by("change").textContent = walk + " min walk · " + delay + " min delay" +
+      (first.first != null && first.first !== first.usable ? " · Original departure " + clock(first.first) : "");
+    by("journey").hidden = false;
     by("finding").textContent =
       first.usable == null
         ? "No onward departure found after the first arrival and selected allowance."
-        : "Arrive " +
+        : "Scheduled to arrive at " +
           clock(first.arrive) +
           ", connect at " +
           clock(first.usable) +
           ". " +
           (first.usable - first.arrive - walk - delay) +
-          " minutes remain after the selected walk and delay.";
+          " min to spare after walking and delay.";
     by("rows").replaceChildren(
       ...windows.map((r) =>
         row([
           clock(r.arrive),
           fmt(r.first),
           fmt(r.usable),
+          r.usable == null ? "Unknown" : r.first === r.usable ? "Same" : "+" + (r.usable - r.first) + " min",
           r.later == null ? "—" : r.later - r.usable + " min",
         ]),
       ),
@@ -158,6 +194,8 @@ try {
   }
   draw();
 } catch {
+  by("journey").hidden = by("outcome").hidden = true;
   by("finding").textContent =
     "The timetable could not be loaded. Use the source link below.";
+  by("window-summary").textContent = by("finding").textContent;
 }
