@@ -32,6 +32,9 @@ def main():
                 page.locator("#rows tr").first.wait_for()
                 assert "connect at" in page.locator("#finding").inner_text()
                 assert page.locator("#journey").is_visible()
+                assert page.locator("#incoming #upper-deck").is_visible()
+                assert page.locator('#double-decker use[href="#wheel"]').count() == 3
+                assert page.locator("#outgoing #bus-shape").is_visible()
                 assert page.locator("#arrival").inner_text() == page.locator("#rows tr th").first.inner_text()
                 assert page.locator("#departure").inner_text() == page.locator("#rows tr td").nth(1).inner_text()
                 assert sum(map(int, page.locator("#counts b").all_text_contents())) == page.locator("#rows tr").count()

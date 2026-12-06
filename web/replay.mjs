@@ -33,11 +33,11 @@ export function startReplay(data, inspect) {
     by("scrub").setAttribute("aria-valuetext",now+" · "+f.phase);
     // Frame zero previews both vehicles. Playback shows the 555 approaching,
     // then the rider crossing and the target pulling out at its scheduled time.
-    move("incoming",37-(fraction ? 230*f.approaching**2 : 0),129);
+    move("incoming",10-(fraction ? 265*f.approaching**2 : 0),129);
     move("outgoing",482+260*f.leaving**2,129);
     const walking=f.walking>0 && f.walking<1;
     const stride=walking ? Math.sin(f.walking*16*Math.PI)*9 : 4;
-    move("rider",180+f.walking*(train ? 370 : 445),227-(walking ? Math.abs(stride)*.25 : 0));
+    move("rider",139+f.walking*(train ? 411 : 486),227-(walking ? Math.abs(stride)*.25 : 0));
     by("legs").setAttribute("d","M0-20L"+stride+"-2M0-20L"+(-stride)+"-2");
     show("rider",f.time>=r.arrival && !f.aboard);
   }
