@@ -35,6 +35,9 @@ def main():
                 assert page.locator("#incoming #upper-deck").is_visible()
                 assert page.locator('#double-decker use[href="#wheel"]').count() == 3
                 assert page.locator("#outgoing #bus-shape").is_visible()
+                assert page.locator('#bus-shape use[href="#wheel"]').count() == 2
+                assert page.locator("#bus-sign").text_content() == "501"
+                assert page.locator("#train-shape").is_hidden()
                 assert page.locator("#arrival").inner_text() == page.locator("#rows tr th").first.inner_text()
                 assert page.locator("#departure").inner_text() == page.locator("#rows tr td").nth(1).inner_text()
                 assert sum(map(int, page.locator("#counts b").all_text_contents())) == page.locator("#rows tr").count()
@@ -91,6 +94,8 @@ def main():
                 page.select_option("#scene-route",page.locator("#scene-route option",has_text="Lougheed").first.get_attribute("value"))
                 assert page.locator("#scene-hub").text_content() == "Lougheed"
                 assert page.locator("#train-shape").is_visible()
+                assert page.locator("#bus-shape").is_hidden()
+                assert page.locator("#route-sign").text_content() in ("Expo", "M")
                 page.click("#miss")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.screenshot(path=str(screenshots / "replay.png"),full_page=True)

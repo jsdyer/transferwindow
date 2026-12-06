@@ -50,17 +50,6 @@
                   <g id="tower"><rect x="0" width="45" height="110" fill="url(#floors)"/><path fill="#506b80" d="M45 0h13v110H45zM7-8h34v8H7z"/></g>
                   <g id="fir"><path d="M0 0l-12 28h5l-13 24h40L7 28h5z" fill="#264d51"/></g>
                   <g id="wheel"><circle r="12" fill="#101b2c"/><circle r="6" fill="#d7e0e5"/><circle r="3" fill="#566579"/></g>
-                  <g id="bus">
-                    <rect width="192" height="66" rx="9" fill="currentColor" stroke="#142842" stroke-width="3"/>
-                    <rect x="4" y="6" width="184" height="33" rx="5" fill="url(#glass)"/>
-                    <path d="M28 7v32m31-32v32m31-32v32m31-32v32m35-32v32" stroke="#0c1f33" stroke-width="4"/>
-                    <path d="M2 53h187v10H2z" fill="#203753"/>
-                    <path d="M5 44h181" stroke="#fff4dc" stroke-width="4"/>
-                    <rect x="131" y="8" width="24" height="53" fill="#182634"/>
-                    <path d="M136 14v41m14-41v41" stroke="#88b2be" stroke-width="6"/>
-                    <rect x="162" y="49" width="27" height="5" fill="#fffabd"/><rect x="1" y="45" width="6" height="10" fill="#c73732"/>
-                    <use href="#wheel" x="34" y="64"/><use href="#wheel" x="113" y="64"/>
-                  </g>
                   <g id="train-car">
                     <path d="M0 0h151q26 0 36 25l10 26q4 16-14 16H0Z" fill="#f4f0dc" stroke="#182f49" stroke-width="3"/>
                     <path d="M0 7h152q23 0 36 32H0z" fill="url(#glass)"/>
@@ -124,10 +113,37 @@
                   </g>
                 </g>
                 <g id="outgoing">
-                  <use id="bus-shape" href="#bus" color="#ffa45b"/>
-                  <use id="train-shape" href="#train-car"/>
-                  <rect x="90" y="9" width="61" height="27" rx="2" fill="#101d32"/>
-                  <text id="route-sign" x="120" y="30" text-anchor="middle" fill="#ffe297" font-size="22" font-weight="bold"></text>
+                  <!-- Low-floor TransLink city bus. The rider boards at the front door. -->
+                  <g id="bus-shape">
+                    <path d="M18 1v-6h46l9 6m9 0 7-8h62l10 8" fill="#adbfcf" stroke="#132337" stroke-width="3"/>
+                    <path d="M0 8Q0 0 9 0h192q12 0 13 14l2 46q0 6-6 6H5q-5 0-5-6Z" fill="#d6e0e9" stroke="#101e36" stroke-width="3"/>
+                    <path d="M2 10Q2 2 9 2h192q10 0 11 13l2 47H132q20-8 26-24H2Z" fill="#2159b8"/>
+                    <path d="M2 39h133q24 0 36 8h43" fill="none" stroke="#ffc728" stroke-width="4"/>
+                    <path d="M3 63h213v4H3Z" fill="#142332"/>
+                    <rect x="6" y="6" width="186" height="30" rx="3" fill="url(#glass)" stroke="#0b1b2c" stroke-width="3"/>
+                    <path d="M14 8h14L12 34H8V19zm53 0h18L68 34H50zm55 0h13l-16 26h-13z" fill="#badbf4" opacity=".28"/>
+                    <path d="M28 6v30M56 6v30M78 6v30M130 6v30" stroke="#0b1b2c" stroke-width="3"/>
+                    <g fill="#0c2034">
+                      <path d="M35 35q1-11 12-7l6 7m10 0q2-10 10-5l3 5m33 0q2-11 12-6l5 6"/>
+                      <circle cx="43" cy="24" r="4"/><circle cx="69" cy="26" r="4"/><circle cx="117" cy="25" r="4"/>
+                    </g>
+                    <path d="M4 45h15M4 49h15M4 53h15M4 57h15" stroke="#526574" stroke-width="2"/>
+                    <path d="M78 5h28v59H78zM165 25h28v39h-28zM193 4q16-3 18 11l1 28h-19z" fill="#0a1827"/>
+                    <path d="M82 9h9v48h-9zm12 0h8v48h-8zm75 18h9v30h-9zm12 0h8v30h-8zm15-18h6q5 0 6 9l1 21h-13z" fill="url(#glass)"/>
+                    <path d="M83 36l6 9m11-9-5 9m75-9 6 9m11-9-5 9" stroke="#ffc628" stroke-width="1.6"/>
+                    <text x="108" y="51" fill="#102c59" font-size="10" font-weight="bold" font-style="italic">TransLink</text>
+                    <path d="M210 18l10-5v11m-24 32h23v8" stroke="#101e36" stroke-width="3" fill="none"/>
+                    <path d="M1 29h5v12H1z" fill="#ed454b"/>
+                    <path d="M197 52h6v4h-6zm12 0h5v4h-5z" fill="#fff8bd"/>
+                    <use href="#wheel" x="39" y="64"/><use href="#wheel" x="151" y="64"/>
+                    <rect x="134" y="2" width="62" height="24" rx="2" fill="#0a1420"/>
+                    <text id="bus-sign" x="165" y="23" text-anchor="middle" fill="#ffcb40" font-family="monospace" font-size="25" font-weight="bold"></text>
+                  </g>
+                  <g id="train-shape">
+                    <use href="#train-car"/>
+                    <rect x="90" y="9" width="61" height="27" rx="2" fill="#101d32"/>
+                    <text id="route-sign" x="120" y="30" text-anchor="middle" fill="#ffe297" font-size="22" font-weight="bold"></text>
+                  </g>
                 </g>
                 <g id="rider" stroke="#132034" stroke-width="6" stroke-linecap="round">
                   <ellipse cy="1" rx="17" ry="3" stroke="none" fill="#304055" opacity=".24"/>
@@ -162,7 +178,7 @@
           </div>
           <details class="fine"><summary>TransLink timetable · How this replay works</summary>
             <p>The target is the first departure you could catch with an on-time 555 and a five-minute walk. It stays fixed as you experiment. Reaching the bay exactly at departure counts here. Allow extra time for a real trip.</p>
-            <p>Each replay compresses the transfer into eight seconds. The blue 555 is drawn as a TransLink double-decker. Actual vehicle assignments can vary. Vehicle movements, station layout and walking distance are illustrations. The date, scheduled arrival and departures come from TransLink. Times are Pacific.</p>
+            <p>Each replay compresses the transfer into eight seconds. The replay shows the 555 as a TransLink double-decker and the 501 as a single-deck city bus. Actual vehicle assignments can vary. Vehicle movements, station layout and walking distance are illustrations. The date, scheduled arrival and departures come from TransLink. Times are Pacific.</p>
             <p id="capture"></p>
             <a href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data" target="_top">TransLink schedule and terms ↗</a>
           </details>

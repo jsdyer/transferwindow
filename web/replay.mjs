@@ -37,7 +37,7 @@ export function startReplay(data, inspect) {
     move("outgoing",482+260*f.leaving**2,129);
     const walking=f.walking>0 && f.walking<1;
     const stride=walking ? Math.sin(f.walking*16*Math.PI)*9 : 4;
-    move("rider",139+f.walking*(train ? 411 : 486),227-(walking ? Math.abs(stride)*.25 : 0));
+    move("rider",139+f.walking*(train ? 411 : 522),227-(walking ? Math.abs(stride)*.25 : 0));
     by("legs").setAttribute("d","M0-20L"+stride+"-2M0-20L"+(-stride)+"-2");
     show("rider",f.time>=r.arrival && !f.aboard);
   }
@@ -99,7 +99,7 @@ export function startReplay(data, inspect) {
       {weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
     text("replay-date",date+" · Pacific time · Simulated trip");
     text("scene-hub",route.hub);
-    text("route-sign",train ? (route.line.startsWith("Expo") ? "Expo" : "M") : route.line);
+    text(train ? "route-sign" : "bus-sign",train ? (route.line.startsWith("Expo") ? "Expo" : "M") : route.line);
     show("train-shape",train);
     show("bus-shape",!train);
     show("rails",train);
