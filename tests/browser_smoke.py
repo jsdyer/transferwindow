@@ -58,6 +58,39 @@ def main():
                 assert page.locator("#journey").is_hidden()
                 assert page.locator("#outcome").is_hidden()
                 assert "Choose a date" in page.locator("#finding").inner_text()
+                # A one-minute miss and an exact tie use the same real departure.
+                page.emulate_media(reduced_motion="reduce")
+                target = page.locator("#target-sim").inner_text()
+                page.click("#miss")
+                assert page.locator("#decision").inner_text() == "Missed by 1 min"
+                assert page.locator("#target-sim").inner_text() == target
+                assert page.locator("#scrub").input_value() == "0"
+                page.locator("#scrub").fill("1000")
+                assert "Missed" in page.locator("#scene-phase").inner_text()
+                page.click("#catch")
+                assert page.locator("#decision").inner_text() == "Just made it!"
+                page.locator("#scrub").fill("1000")
+                assert page.locator("#scene-phase").inner_text() == "On board"
+                page.click("#run")
+                page.wait_for_function("Number(document.querySelector('#scrub').value)>0 && document.querySelector('#run').textContent.includes('Pause')")
+                page.click("#run")
+                assert "Resume" in page.locator("#run").inner_text()
+                page.locator("#late").fill("4")
+                page.locator("#cross").fill("6")
+                page.click("#inspect")
+                assert page.locator("#delay").input_value() == "4"
+                assert page.locator("#walk").input_value() == "6"
+                assert page.locator("#arrival").inner_text() == page.locator("#scene-trip option:checked").inner_text().split(" → ")[0]
+                page.goto(f"http://127.0.0.1:{server.server_port}/transferwindow/?embed=1#play")
+                page.locator("#run").wait_for()
+                assert page.locator("#planner").is_hidden()
+                assert page.locator(".full").is_visible()
+                page.select_option("#scene-route",page.locator("#scene-route option",has_text="Lougheed").first.get_attribute("value"))
+                assert page.locator("#scene-hub").text_content() == "Lougheed"
+                assert page.locator("#train-shape").is_visible()
+                page.click("#miss")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.screenshot(path=str(screenshots / "replay.png"),full_page=True)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: source data, filters and mobile layout")

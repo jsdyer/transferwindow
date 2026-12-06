@@ -3,8 +3,16 @@
 [Open Transfer Window](https://coolcode.ca/transferwindow/) to compare scheduled route 555 connections, walking time and missed-transfer waits at Carvolth and Lougheed.
 
 <!-- coolcode:guide -->
-Choose a morning or evening arrival window at Carvolth or Lougheed. Follow the first transfer from the arrival bay to the onward departure, then check the full window below it. Compare two- to twenty-minute delays to see how many connections hold and which arrivals face the longest added wait.
+Play a scheduled 555 transfer at Carvolth or Lougheed. Try missing by one minute, then shorten the walk and watch the result change. Carry the trip into the planner to compare a full hour of arrivals.
 <!-- /coolcode:guide -->
+
+## Play a transfer
+
+[Can you make the transfer?](https://coolcode.ca/transferwindow/#play) starts with an afternoon example. Choose an arrival, change the delay or walking time, and play, pause or scrub through eight seconds of illustrated movement. **Just make it** sets the delay to reach departure exactly. **Miss by 1 min** shows the next reachable departure and the extra time. Either shortcut also adjusts walking time when needed to stay within the slider limits. With reduced motion enabled, press Play to animate. **Compare this trip below** sets the full planner to the same route, date and one-hour window starting with that arrival.
+
+Each replay fixes the target at the first scheduled departure at least five minutes after the original arrival. A shorter walk can open an earlier option. The full planner always recalculates its baseline with the chosen walking allowance. Exact ties count as reachable in both views. Actual boarding, bay positions, walking distance and vehicle motion cannot be inferred from these times.
+
+The pairs in `web/replay-model.mjs` select arrivals from 4 p.m. to before 6 p.m. with a target within 24 minutes, so the controls can reproduce a narrow miss. They prefer the next available weekday, then other upcoming dates, then a dated historical example if needed. The daily refresh updates the same timetable used by the planner. The compact [embedded replay](https://coolcode.ca/transferwindow/?embed=1#play) hides the separate planner and links back to it. After edits run the checks below and `python3 tests/browser_smoke.py` with Playwright Chromium installed. Publishing to main runs the Pages workflow.
 
 ## Reading the records
 

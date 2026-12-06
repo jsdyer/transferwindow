@@ -1,6 +1,7 @@
 import { by, options, row, read, node } from "./ui.mjs";
 import { clock, chooseDate, localToday, mins } from "./schedule.mjs";
 import { departures, connections, delayImpact, carvolthEvening } from "./model.mjs";
+import { startReplay } from "./replay.mjs";
 try {
   const data = await read("schedule"),
     date = by("date");
@@ -193,7 +194,37 @@ try {
     by("out").value = String(example.onward);
   }
   draw();
+  try {
+    startReplay(data,(route,trip,walk,delay)=>{
+      by("hub").value=route.hub;
+      by("orientation").value="from555";
+      routeOptions();
+      by("in").value=String(route.incoming);
+      by("out").value=String(route.onward);
+      date.value=route.day;
+      by("time").value=[Math.floor(trip.arrive/60),trip.arrive%60].map(n=>String(n).padStart(2,"0")).join(":");
+      by("duration").value="60";
+      for (const [id,n] of [["walk",walk],["delay",delay]]) {
+        const select=by(id);
+        select.querySelector("[data-replay]")?.remove();
+        if (![...select.options].some(o=>+o.value===n)) {
+          const option=new Option(n+" min",String(n));
+          option.dataset.replay="";
+          select.add(option,[...select.options].find(o=>+o.value>n) || null);
+        }
+        select.value=String(n);
+      }
+      by("preset-note").hidden=true;
+      draw();
+      by("planner").focus();
+      by("planner").scrollIntoView({block:"start"});
+    });
+  } catch {
+    by("game").hidden=true;
+    by("replay-date").textContent="Replay unavailable. Use the schedule planner below.";
+  }
 } catch {
+  by("replay-date").textContent="The timetable could not be loaded.";
   by("journey").hidden = by("outcome").hidden = true;
   by("finding").textContent =
     "The timetable could not be loaded. Use the source link below.";

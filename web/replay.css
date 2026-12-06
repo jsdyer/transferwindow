@@ -1,0 +1,75 @@
+.planner-jump {display:inline-block;margin-bottom:.8rem}
+#planner,#play {scroll-margin-top:.65rem}
+#play {background:#fff;border:1px solid var(--line);border-radius:.85rem;overflow:hidden;margin-bottom:1.6rem}
+.game-head,.itinerary,.knobs,.fine,.full {padding-inline:clamp(.8rem,2vw,1.35rem)}
+.game-head {display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;padding-block:1rem .3rem}
+.game-head p,.fine {font-size:.86rem;color:#405570;margin:0}
+.itinerary {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8rem;margin:.45rem 0 1rem}
+.itinerary label {min-width:0}
+.console {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(17rem,1fr);align-items:start}
+.theatre {background:var(--ink);color:white;overflow:hidden}
+.running,.playback {display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:.6rem 1rem}
+.running {font-size:.93rem}
+.running strong {font:700 1.3rem ui-monospace,monospace;color:#ffe698;white-space:nowrap}
+.running span {text-align:right}
+#station {display:block;width:100%;height:auto}
+.legs {display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;text-align:center;padding:.8rem .4rem .3rem}
+.legs span {display:block;font-size:.86rem}
+.legs strong {font-size:clamp(.95rem,1.8vw,1.3rem)}
+.legs div:first-child {color:var(--cyan)}
+.legs div:last-child {color:var(--orange)}
+#play button {cursor:pointer;font-weight:700}
+#run {background:#ffe698;white-space:nowrap;min-width:8.7rem}
+#play input[type=range] {padding:0;border:none;cursor:pointer;margin:0;accent-color:var(--blue);background:none}
+#play #scrub {accent-color:#ffe698}
+.theatre :focus-visible {outline-color:white}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.knobs label {display:flex;justify-content:space-between;align-items:baseline}
+.knobs output {font:700 1.1rem ui-monospace,monospace;color:var(--blue)}
+.challenge {display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.challenge button {border-color:var(--blue);color:var(--blue);font-size:.95rem}
+.challenge button:hover {background:#ebf5ff}
+.verdict {margin-top:.85rem;padding:.8rem 1rem;background:#ddf6ee;color:#054f43;border-inline-start:5px solid #048170}
+#play[data-outcome=miss] .verdict {background:#ffecd9;color:#803908;border-color:#bc5200}
+.verdict strong {font-size:1.3rem;line-height:1.1}
+.verdict p {margin:.2rem 0 0;font-size:.94rem}
+#inspect {background:transparent;border:0;color:var(--blue);text-decoration:underline;text-underline-offset:.18em;text-align:left}
+.fine {padding-block:.7rem}
+.full {display:none}
+.embed body>:not(main),.embed main>:not(#play),.embed #inspect {display:none!important}
+.embed main {width:100%;padding:0}
+.embed #play {margin:0;border:none;border-radius:0;scroll-margin:0}
+.embed .full {display:inline-block;padding-bottom:.65rem}
+.embed .console {display:block}
+.embed .game-head {padding-top:.55rem}
+.embed .game-head h2 {font-size:1.18rem}
+.embed .knobs {padding-top:.65rem}
+.embed .theatre svg {max-height:215px;background:#263d56}
+.embed .fine {font-size:.77rem}
+@media(max-width:820px){
+ .console {display:block}
+ .knobs {padding-top:.9rem}
+}
+@media(max-width:500px){
+ .itinerary {grid-template-columns:1fr;gap:.4rem;margin:.25rem 0 .6rem}
+ .running,.playback {padding:.45rem .75rem}
+ .running strong {font-size:1.07rem}
+ .legs span {font-size:.77rem}
+ .legs strong {font-size:.91rem}
+ .game-head h2 {font-size:1.4rem}
+ .challenge button {font-size:.87rem}
+ .verdict {padding:.6rem .75rem}
+}
+@media print {#play,.planner-jump {display:none}}
+.fine summary {cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.embed .knobs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .8rem}
+.embed .knobs label {display:block;font-size:.82rem}
+.embed .knobs output {display:block}
+.embed .challenge,.embed .verdict {grid-column:1/-1}
+.embed .verdict {margin-top:.25rem;padding:.55rem .7rem}
+.embed .game-head {padding-bottom:0}
+.embed .itinerary {margin:.2rem 0 .5rem}
+.embed .legs {padding-top:.35rem}
+.embed .running,.embed .playback {padding-block:.22rem}
+.embed .dial input[type=range] {min-height:36px}
+.legs > div {display:flex;flex-direction:column;justify-content:space-between}

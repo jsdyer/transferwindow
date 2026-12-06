@@ -3,11 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Transfer Window · Route 555 Bus Transfer Planner · CoolCode</title>
+    <title>Will I make my transfer? Route 555 simulator and planner · Transfer Window</title>
     <meta name="theme-color" content="#101e36" />
     <link rel="icon" href="./interchange.svg" type="image/svg+xml" />
-    <meta name="description" content="{{DESCRIPTION}}" />
+    <meta name="description" content="Play a Route 555 transfer at Carvolth or Lougheed. Change your delay and walk time to see which bus or SkyTrain you can catch on the TransLink timetable." />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./replay.css" />
+    <script>if (new URLSearchParams(location.search).get("embed")==="1") document.documentElement.classList.add("embed");</script>
     <script type="module" src="./app.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/transferwindow/">
@@ -26,9 +28,124 @@
         <p class="lead">{{DESCRIPTION}}</p>
       </div>
       <p id="edition" class="edition"></p>
+      <a class="planner-jump" href="#planner">Choose your own routes and date ↓</a>
+      <section id="play" aria-labelledby="play-title">
+        <div class="game-head">
+          <h2 id="play-title">Can you make the transfer?</h2>
+          <p id="replay-date">Loading TransLink schedules…</p>
+        </div>
+        <div id="game" hidden>
+          <div class="itinerary">
+            <label>Take the 555 to<select id="scene-route"></select></label>
+            <label>Arrival → target departure<select id="scene-trip"></select></label>
+          </div>
+          <div class="console">
+            <div class="theatre">
+              <div class="running"><strong id="scene-time"></strong><span id="scene-phase"></span></div>
+              <svg id="station" viewBox="0 0 720 275" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#85c4db"/><stop offset=".67" stop-color="#ffdfaa"/></linearGradient>
+                  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#18334b"/><stop offset="1" stop-color="#416981"/></linearGradient>
+                  <pattern id="floors" width="17" height="14" patternUnits="userSpaceOnUse"><rect width="17" height="14" fill="#72919c"/><path fill="#d2e1db" d="M2 2h11v6H2z"/><path fill="#476984" d="M2 10h15v2H2z"/></pattern>
+                  <g id="tower"><rect x="0" width="45" height="110" fill="url(#floors)"/><path fill="#506b80" d="M45 0h13v110H45zM7-8h34v8H7z"/></g>
+                  <g id="fir"><path d="M0 0l-12 28h5l-13 24h40L7 28h5z" fill="#264d51"/></g>
+                  <g id="wheel"><circle r="12" fill="#101b2c"/><circle r="6" fill="#d7e0e5"/><circle r="3" fill="#566579"/></g>
+                  <g id="bus">
+                    <rect width="192" height="66" rx="9" fill="currentColor" stroke="#142842" stroke-width="3"/>
+                    <rect x="4" y="6" width="184" height="33" rx="5" fill="url(#glass)"/>
+                    <path d="M28 7v32m31-32v32m31-32v32m31-32v32m35-32v32" stroke="#0c1f33" stroke-width="4"/>
+                    <path d="M2 53h187v10H2z" fill="#203753"/>
+                    <path d="M5 44h181" stroke="#fff4dc" stroke-width="4"/>
+                    <rect x="131" y="8" width="24" height="53" fill="#182634"/>
+                    <path d="M136 14v41m14-41v41" stroke="#88b2be" stroke-width="6"/>
+                    <rect x="162" y="49" width="27" height="5" fill="#fffabd"/><rect x="1" y="45" width="6" height="10" fill="#c73732"/>
+                    <use href="#wheel" x="34" y="64"/><use href="#wheel" x="113" y="64"/>
+                  </g>
+                  <g id="train-car">
+                    <path d="M0 0h151q26 0 36 25l10 26q4 16-14 16H0Z" fill="#f4f0dc" stroke="#182f49" stroke-width="3"/>
+                    <path d="M0 7h152q23 0 36 32H0z" fill="url(#glass)"/>
+                    <path d="M0 43h193v16H0" fill="#f99e49"/>
+                    <path d="M38 7v32M92 7v32m58-32v32" stroke="#182f49" stroke-width="4"/>
+                    <path d="M56 9h24v53H56z" fill="#172942"/><path d="M62 13v36m12-36v36" stroke="#96bfc7" stroke-width="7"/>
+                    <path d="M12 68h153" stroke="#132239" stroke-width="10"/>
+                    <rect x="176" y="45" width="16" height="5" fill="white"/>
+                  </g>
+                </defs>
+                <path fill="url(#sky)" d="M0 0h720v275H0z"/>
+                <circle cx="532" cy="49" r="26" fill="#fff3c0"/>
+                <path d="M0 97L76 67l20 6 81-54 27 19 13-5 64 51 50-29 19 7 49-29 71 52 41-14 49 14 107-60 53 35v120H0z" fill="#7795ad"/>
+                <path d="M127 52l50-33 27 19 13-5 35 29-45-14-6 9-26-24-16 17 1-10zm506-8 34-19 39 26-37-13-17 12 4-11z" fill="#f4ebd8"/>
+                <path d="M0 72l141 49 146-38 63 23 46-35 20 1 97 47 104-42 103 14v95H0z" fill="#45757b"/>
+                <g id="towers"><use href="#tower" x="15" y="54"/><use href="#tower" x="90" y="85"/><use href="#tower" x="408" y="64"/><use href="#tower" x="584" y="83"/><use href="#tower" x="650" y="48"/></g>
+                <g id="trees"></g>
+                <path d="M0 143H720V275H0z" fill="#43546b"/>
+                <path d="M0 205h720v36H0z" fill="#e1d9c0"/><path d="M0 241h720" stroke="#a2acb5" stroke-width="6"/>
+                <path d="M0 263h720" stroke="#c2cbd0" stroke-width="3" stroke-dasharray="36 24"/>
+                <g id="shelter">
+                  <path d="M278 128h157v72H278z" fill="#8bb9c5" fill-opacity=".86" stroke="#182d42" stroke-width="4"/>
+                  <path d="M320 128v72m75-72v72M299 180h114m-104 0v18m92-18v18" stroke="#182d42" stroke-width="5"/>
+                  <path d="M265 129l15-13h153l15 13z" fill="#15344a"/>
+                  <rect x="290" y="86" width="136" height="31" rx="3" fill="#112337"/>
+                  <text id="scene-hub" x="358" y="108" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold"></text>
+                </g>
+                <path d="M180 227h343" stroke="#677780" stroke-width="4" stroke-dasharray="7 9"/>
+                <path d="M515 219l12 8-12 8" fill="none" stroke="#677780" stroke-width="4"/>
+                <path id="rails" d="M450 203h270m-270 5h270" stroke="#15273e" stroke-width="3"/>
+                <g id="incoming">
+                  <use href="#bus" color="#42c9e2"/>
+                  <rect x="54" y="9" width="67" height="27" rx="2" fill="#101d32"/>
+                  <text x="87" y="30" text-anchor="middle" fill="#ffe297" font-size="24" font-weight="bold">555</text>
+                </g>
+                <g id="outgoing">
+                  <use id="bus-shape" href="#bus" color="#ffa45b"/>
+                  <use id="train-shape" href="#train-car"/>
+                  <rect x="90" y="9" width="61" height="27" rx="2" fill="#101d32"/>
+                  <text id="route-sign" x="120" y="30" text-anchor="middle" fill="#ffe297" font-size="22" font-weight="bold"></text>
+                </g>
+                <g id="rider" stroke="#132034" stroke-width="6" stroke-linecap="round">
+                  <ellipse cy="1" rx="17" ry="3" stroke="none" fill="#304055" opacity=".24"/>
+                  <path id="legs" fill="none"/>
+                  <path d="M-4-36h-6v15h7" stroke="#813732"/>
+                  <path d="M0-37v17" stroke="#fcdf36" stroke-width="14"/>
+                  <path d="M1-34l4 7 7-3" fill="none" stroke-width="4"/>
+                  <circle cy="-47" r="7" fill="#9e5f43" stroke-width="2"/>
+                  <path d="M-8-50q2-13 15-3l4 4h-19" fill="#ed4056" stroke-width="2"/>
+                </g>
+              </svg>
+              <div class="legs">
+                <div><span id="start-bay"></span><strong id="arrival-sim"></strong></div>
+                <div><span>Reach connection</span><strong id="ready-sim"></strong></div>
+                <div><span id="end-bay"></span><strong id="target-sim"></strong></div>
+              </div>
+              <div class="playback">
+                <button id="run" type="button">▶ Play transfer</button>
+                <label for="scrub" class="sr">Move through the transfer</label>
+                <input type="range" min="0" max="1000" value="0" id="scrub">
+              </div>
+            </div>
+            <div class="knobs">
+              <div class="dial"><label for="late">555 arrives late by <output id="late-value"></output></label>
+              <input id="late" type="range" min="0" max="20" value="5">
+              </div><div class="dial"><label for="cross">Walking time <output id="cross-value"></output></label>
+              <input id="cross" type="range" min="1" max="15" value="5">
+              </div><div class="challenge"><button type="button" id="catch">Just make it</button><button type="button" id="miss">Miss by 1 min</button></div>
+              <div class="verdict" role="status"><strong id="decision"></strong><p id="cost"></p></div>
+              <button type="button" id="inspect">Compare this trip below ↓</button>
+            </div>
+          </div>
+          <details class="fine"><summary>TransLink timetable · How this replay works</summary>
+            <p>The target is the first departure you could catch with an on-time 555 and a five-minute walk. It stays fixed as you experiment. Reaching the bay exactly at departure counts here. Allow extra time for a real trip.</p>
+            <p>Each replay compresses the transfer into eight seconds. Vehicle movements, station layout and walking distance are illustrations. The date, scheduled arrival and departures come from TransLink. Times are Pacific.</p>
+            <p id="capture"></p>
+            <a href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data" target="_top">TransLink schedule and terms ↗</a>
+          </details>
+
+        </div>
+        <a class="full" href="./#play" target="_top">Open the full transfer planner ↗</a>
+      </section>
       <p class="note" id="preset-note" hidden></p>
       <a class="skip" href="#connection">Jump to your transfer ↓</a>
-      <div class="planner">
+      <div class="planner" id="planner" tabindex="-1">
       <section class="controls">
         <h2>Compare a connection</h2>
         <div class="filters">
