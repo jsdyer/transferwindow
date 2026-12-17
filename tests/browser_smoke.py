@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,11 +25,17 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                page.clock.set_fixed_time("2026-12-17T07:10:00Z")
                 page.goto(f"http://127.0.0.1:{server.server_port}/transferwindow/")
+                page.locator("#date[min]").wait_for(state="attached")
+                bounds = page.locator("#date").evaluate("el => [el.min, el.max]")
+                if bounds[0] <= "2026-12-17" <= bounds[1]:
+                    assert page.locator("#date").input_value() == "2026-12-17"
+
                 page.locator("#rows tr").first.wait_for()
                 assert "connect at" in page.locator("#finding").inner_text()
                 assert page.locator("#journey").is_visible()

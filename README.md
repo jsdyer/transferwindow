@@ -4,7 +4,10 @@
 
 <!-- coolcode:guide -->
 Play a scheduled 555 transfer at Carvolth or Lougheed. Try missing by one minute, then shorten the walk and watch the result change. Carry the trip into the planner to compare a full hour of arrivals.
+The opening service date follows Vancouver local time, even if you are travelling.
 <!-- /coolcode:guide -->
+
+The timetable uses [B.C. Pacific time](https://news.gov.bc.ca/releases/2026CITZ0009-001073). Since March 8, 2026 at 10:00 UTC, Vancouver stays on UTC−7 through winter. The browser applies this offset even with older time zone data. Earlier instants use the historical America/Vancouver rules. Published schedule times are already local and stay unchanged.
 
 ## Play a transfer
 
