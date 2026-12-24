@@ -2,7 +2,7 @@
 import argparse
 import csv
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from io import BytesIO, TextIOWrapper
 import json
 from pathlib import Path
@@ -22,38 +22,63 @@ def minute(value):
         raise ValueError("Schedule gained sub-minute times")
     return h * 60 + m
 
-def calendar(archive, start, end):
+def optional_rows(archive, name):
+    if name + ".txt" in archive.namelist():
+        yield from rows(archive, name)
+
+
+def gtfs_date(value):
+    if len(value) != 8 or not value.isdecimal():
+        raise ValueError(f"Invalid GTFS date: {value!r}")
+    return datetime.strptime(value, "%Y%m%d").date()
+
+
+def calendar(archive, active):
+    # Merged TransLink timetables can omit feed_info and span several signups.
+    feed = next(optional_rows(archive, "feed_info"), {})
     services = defaultdict(set)
-    for row in rows(archive, "calendar"):
-        low, high = row["start_date"], row["end_date"]
-        day = start
-        while day <= end:
-            stamp = day.strftime("%Y%m%d")
-            if low <= stamp <= high and row[day.strftime("%A").lower()] == "1":
-                services[day.isoformat()].add(row["service_id"])
-            day += timedelta(days=1)
-    for row in rows(archive, "calendar_dates"):
-        day = datetime.strptime(row["date"], "%Y%m%d").date()
-        if start <= day <= end:
-            bag = services[day.isoformat()]
-            if row["exception_type"] == "1":
-                bag.add(row["service_id"])
-            elif row["exception_type"] == "2":
-                bag.discard(row["service_id"])
-            else:
-                raise ValueError("Unknown GTFS service exception")
-    return {d:sorted(ids) for d,ids in sorted(services.items())}
+    for row in optional_rows(archive, "calendar"):
+        service = row["service_id"]
+        if service not in active:
+            continue
+        low, high = gtfs_date(row["start_date"]), gtfs_date(row["end_date"])
+        if high < low:
+            raise ValueError("Reversed GTFS calendar range")
+        for offset in range((high - low).days + 1):
+            day = low + timedelta(days=offset)
+            if row[day.strftime("%A").lower()] == "1":
+                services[day].add(service)
+    for row in optional_rows(archive, "calendar_dates"):
+        day = gtfs_date(row["date"])
+        service = row["service_id"]
+        if row["exception_type"] not in ("1", "2"):
+            raise ValueError("Unknown GTFS service exception")
+        if service not in active:
+            continue
+        if row["exception_type"] == "1":
+            services[day].add(service)
+        else:
+            services[day].discard(service)
+
+    # Infer only missing bounds, after applying holiday additions and removals.
+    dates = [day for day, ids in services.items() if ids]
+    if not dates:
+        raise ValueError("No matching scheduled service")
+    start = gtfs_date(feed["feed_start_date"]) if feed.get("feed_start_date") else min(dates)
+    end = gtfs_date(feed["feed_end_date"]) if feed.get("feed_end_date") else max(dates)
+    if not any(start <= day <= end for day in dates):
+        raise ValueError("No matching scheduled service in GTFS feed range")
+    result = {}
+    for offset in range((end - start).days + 1):
+        day = start + timedelta(days=offset)
+        result[day.isoformat()] = sorted(services[day])
+    return dict(calendar=result, start=start.isoformat(), end=end.isoformat(),
+                version=feed.get("feed_version") or "unversioned")
+
 
 def snapshot(archive):
-    feed = next(rows(archive,"feed_info"))
-    start, end = [datetime.strptime(feed[k],"%Y%m%d").date() for k in ("feed_start_date","feed_end_date")]
-    services = calendar(archive,start,end)
     data = extract(archive)
-    active = set(data["events"])
-    if not active or not any(active.intersection(ids) for ids in services.values()):
-        raise ValueError("No matching scheduled service")
-    data.update(calendar={day:[i for i in ids if i in active] for day,ids in services.items()},
-                start=start.isoformat(), end=end.isoformat(), version=feed["feed_version"],
+    data.update(calendar(archive, data["events"]),
                 retrieved=datetime.now(timezone.utc).date().isoformat(), source=URL)
     return data
 

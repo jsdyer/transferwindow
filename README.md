@@ -31,6 +31,8 @@ The [weekday Carvolth connection](https://coolcode.ca/transferwindow/?connection
 
 Daily. Run `python3 scripts/refresh.py`. Automatic updates validate before publishing. Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v` and `python3 scripts/build.py`.
 
+To replay an official GTFS download locally, run `python3 scripts/refresh.py --feed /path/to/google_transit.zip`. The importer respects the date limits in `feed_info.txt` when supplied. For merged timetables without those limits, it uses the first and last matching service dates across all periods after applying exceptions. Days without service inside that range stay empty. A missing feed version appears as `unversioned` in the data.
+
 Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service.
 
 <!-- schedule-reliability -->
